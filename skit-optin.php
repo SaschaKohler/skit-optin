@@ -3,7 +3,7 @@
  * Plugin Name: Skit Optin
  * Plugin URI: https://github.com/SaschaKohler/skit-optin
  * Description: Eigenes Double-Opt-In für Newsletter-Signups: gebrandete deutsche Bestätigungsmail aus frei editierbaren Mail-Templates, DSGVO-Einwilligungsnachweis mit Consent-Text, reCAPTCHA v3 + Honeypot. Bestätigte Subscriber werden an den gewählten Provider (MailerLite, Brevo, generischer Webhook) übergeben — deren kostenpflichtiges DOI wird umgangen.
- * Version: 0.7.0
+ * Version: 0.7.1
  * Author: Sascha Kohler
  * Author URI: https://diviskit.com
  * License: GPLv2 or later
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'SKIT_OPTIN_VERSION' ) ) {
-    define( 'SKIT_OPTIN_VERSION', '0.7.0' );
+    define( 'SKIT_OPTIN_VERSION', '0.7.1' );
 }
 if ( ! defined( 'SKIT_OPTIN_DB_VERSION' ) ) {
     define( 'SKIT_OPTIN_DB_VERSION', '2' );

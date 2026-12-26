@@ -4,7 +4,7 @@ Tags: newsletter, gdpr, double opt-in, email
 Requires at least: 6.2
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.7.0
+Stable tag: 0.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -144,6 +144,10 @@ and cron migrate automatically. Existing `[skml_doi_form]` shortcodes and
 `skml/v1` confirmation links keep working (legacy aliases).
 
 == Changelog ==
+
+= 0.7.1 =
+* Tested with WordPress 7.2
+* New banner and icon for the plugin directory
 
 = 0.7.0 =
 * Rename: Diviskit Optin → Skit Optin (slug skit-optin) — new plugin
