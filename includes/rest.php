@@ -80,9 +80,11 @@ function skit_rest_subscribe( WP_REST_Request $req ) {
         return $captcha;
     }
 
-    // Already fully subscribed → neutral success, no new mail, no enumeration.
+    // Already confirmed → neutral success, no new mail, no enumeration. The
+    // record stays untouched even if the provider sync is still pending: this
+    // endpoint is public, and the daily cron needs the row for its retry.
     $existing = skit_find_by_email( $email );
-    if ( $existing && 'confirmed' === $existing['status'] && $existing['ml_synced_at'] ) {
+    if ( $existing && 'confirmed' === $existing['status'] ) {
         return $success;
     }
 

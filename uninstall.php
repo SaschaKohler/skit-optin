@@ -18,6 +18,7 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 delete_option( 'skit_optin_options' );
 delete_option( 'skit_optin_templates' );
 delete_option( 'skit_optin_db_version' );
+delete_option( 'skit_optin_legacy_kept' );
 wp_clear_scheduled_hook( 'skit_optin_daily' );
 
 // Legacy diviskit-optin (0.4–0.6) data, in case its migration never ran.

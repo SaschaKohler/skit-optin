@@ -654,7 +654,12 @@ function skit_export_csv() {
     header( 'Content-Disposition: attachment; filename="skit-optin-subscribers-' . gmdate( 'Y-m-d' ) . '.csv"' );
 
     $csv_cell = static function ( $val ) {
-        return '"' . str_replace( '"', '""', (string) $val ) . '"';
+        $val = (string) $val;
+        // Visitor input (email, user agent) must not run as a spreadsheet formula.
+        if ( '' !== $val && false !== strpos( "=+-@\t\r", $val[0] ) ) {
+            $val = "'" . $val;
+        }
+        return '"' . str_replace( '"', '""', $val ) . '"';
     };
     // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- CSV download, cells are quoted above.
     echo implode( ',', array_map( $csv_cell, array( 'email', 'status', 'consent_text', 'ip_address', 'user_agent', 'created_at', 'confirmed_at', 'ml_synced_at', 'interests' ) ) ), "\r\n";

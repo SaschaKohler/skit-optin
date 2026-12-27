@@ -19,9 +19,21 @@ function skit_table() {
     return $wpdb->prefix . 'skit_optin_subscribers';
 }
 
-function skit_create_table() {
+function skit_table_exists( $table ) {
     global $wpdb;
-    $table   = skit_table();
+    return $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ) === $table;
+}
+
+function skit_create_table() {
+    skit_apply_schema( skit_table() );
+    update_option( 'skit_optin_db_version', SKIT_OPTIN_DB_VERSION );
+}
+
+/**
+ * Create the given subscriber table or bring it up to the current schema.
+ */
+function skit_apply_schema( $table ) {
+    global $wpdb;
     $charset = $wpdb->get_charset_collate();
 
     $sql = "CREATE TABLE {$table} (
@@ -46,7 +58,6 @@ function skit_create_table() {
 
     require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     dbDelta( $sql );
-    update_option( 'skit_optin_db_version', SKIT_OPTIN_DB_VERSION );
 }
 
 function skit_client_ip() {
@@ -70,9 +81,11 @@ function skit_find_by_token( $token ) {
 }
 
 /**
- * Insert or refresh a pending signup. Re-subscribing a pending/confirmed
- * email rotates the token and rewrites the consent proof.
- * Returns array( 'id' => int, 'token' => raw token ).
+ * Insert or refresh a pending signup. Re-subscribing a pending/expired email
+ * rotates the token and rewrites the consent proof. Confirmed rows are never
+ * touched: the request is unauthenticated and does not prove that it comes
+ * from the owner of the address.
+ * Returns array( 'id' => int, 'token' => raw token ), id 0 = nothing stored.
  */
 function skit_upsert_pending( $email, $consent_text, $interests = array() ) {
     global $wpdb;
@@ -81,7 +94,7 @@ function skit_upsert_pending( $email, $consent_text, $interests = array() ) {
     $now     = current_time( 'mysql' );
     $expires = gmdate( 'Y-m-d H:i:s', current_time( 'timestamp' ) + $ttl * HOUR_IN_SECONDS );
 
-    $wpdb->replace( skit_table(), array(
+    $data = array(
         'email'        => $email,
         'status'       => 'pending',
         'token_hash'   => hash( 'sha256', $token ),
@@ -94,9 +107,20 @@ function skit_upsert_pending( $email, $consent_text, $interests = array() ) {
         'ml_synced_at' => null,
         'ml_error'     => '',
         'interests'    => implode( ',', skit_sanitize_interests( $interests ) ),
-    ) );
+    );
 
-    return array( 'id' => (int) $wpdb->insert_id, 'token' => $token );
+    $existing = skit_find_by_email( $email );
+    if ( ! $existing ) {
+        $id = $wpdb->insert( skit_table(), $data ) ? (int) $wpdb->insert_id : 0;
+    } elseif ( 'confirmed' === $existing['status'] ) {
+        $id = 0;
+    } else {
+        // Status in the WHERE: a confirmation arriving in between wins.
+        $where = array( 'id' => (int) $existing['id'], 'status' => $existing['status'] );
+        $id    = $wpdb->update( skit_table(), $data, $where ) ? (int) $existing['id'] : 0;
+    }
+
+    return array( 'id' => $id, 'token' => $token );
 }
 
 function skit_confirm_row( $id ) {
